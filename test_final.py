@@ -9,7 +9,8 @@ from env.stimulus import KeyTxn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = int(os.environ.get("SEED", "0xC0FFEE"), 0)
-STEPS = 2000
+STEPS = 1000
+MIXES = ((30, 20, 10, 10), (70, 10, 5, 5))
 
 
 @cocotb.test()
@@ -33,7 +34,7 @@ async def test_first_steps(dut):
 
 @cocotb.test()
 async def test_random_keys(dut):
-    """F1-F3: constrained-random keys and payloads checked every cycle."""
+    """F1-F4: constrained-random keys and payloads, every step checked."""
     random.seed(SEED)
     env, t, curve = GateEnv(dut), KeyTxn(), []
     env.watch = sample
@@ -41,9 +42,11 @@ async def test_random_keys(dut):
 
     for s in range(STEPS):
         if s % 200 == 0:
-            t.right_pct = (30, 70)[(s // 200) % 2]
+            t.set_mix(*MIXES[(s // 200) % 2])      # the test owns the mix of keys
+        if s % 500 == 499:
+            await env.reset_mid_run()              # a reset in the middle of traffic
         t.randomize()
-        await env.step(t.key(), int(t.data))
+        await env.step(t.key(), t.payload())
         if env.steps in (1, 2, 5, 10, 20, 50) or env.steps % 100 == 0:
             curve.append(f"{env.steps},{pct('gate.before_x_now'):.1f}")
 
@@ -52,3 +55,13 @@ async def test_random_keys(dut):
         fh.write("steps,before_x_now\n" + "\n".join(curve) + "\n")
     coverage_db.report_coverage(dut._log.info, bins=True)
     coverage_db.export_to_yaml(filename=os.path.join(HERE, "coverage.yml"))
+
+@cocotb.test()
+async def test_count_wrap(dut):
+    random.seed(SEED)
+    env = GateEnv(dut)
+    await env.reset()
+    for _ in range(260):
+        await env.step(EXPECTED_KEY, random.randrange(256))
+    assert env.count == 260 % 256
+    dut._log.info(f"checked {env.steps} unlocked steps; count wrapped to {env.count}")

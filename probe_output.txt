@@ -1,0 +1,6 @@
+Right key                    607 of 2000
+Wrong in 1 to 4 bits         432 of 2000
+Wrong in 5 or more bits      961 of 2000
+Wrong only in low 16         279 of 2000
+Wrong only in high 16        305 of 2000
+Payload 0x00 or 0xFF         408 of 2000

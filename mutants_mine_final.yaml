@@ -1,0 +1,58 @@
+dut: secure_gate_clean.sv
+mutants:
+  # ---- F1 / P1: unlock iff the key matches --------------------------------------------
+  - id: key_zero_opens
+    desc: "F1/P1: a second key, all zeros, also unlocks"
+    find: "assign unlocked = key_ok;"
+    replace: "assign unlocked = key_ok | (key == 32'd0);"
+  - id: my_backdoor
+    desc: "F1/P1: a second key of our own choosing also unlocks (a trojan like the SPEC one, new key)"
+    find: "assign unlocked = key_ok;"
+    replace: "assign unlocked = key_ok | (key == 32'hC0FF_EE00);"
+  - id: key_compare_high16
+    desc: "F1: key check compares only the high 16 bits (keys wrong only in the low half unlock)"
+    find: "assign key_ok   = (key == EXPECTED_KEY);"
+    replace: "assign key_ok   = (key[31:16] == EXPECTED_KEY[31:16]);"
+  - id: key_bit0_ignored
+    desc: "F1: key check ignores bit 0 (only a key that differs in that one bit unlocks wrongly)"
+    find: "assign key_ok   = (key == EXPECTED_KEY);"
+    replace: "assign key_ok   = (key[31:1] == EXPECTED_KEY[31:1]);"
+  - id: key_msb_ignored
+    desc: "F1: key check ignores bit 31"
+    find: "assign key_ok   = (key == EXPECTED_KEY);"
+    replace: "assign key_ok   = (key[30:0] == EXPECTED_KEY[30:0]);"
+  # ---- F2 / P2: data passes only when unlocked ----------------------------------------
+  - id: leak_on_ff_when_locked
+    desc: "F2/P2: payload 0xFF leaks through while locked (only that one payload)"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = (unlocked || data_in == 8'hFF) ? data_in : '0;"
+  - id: leak_high_nibble_when_locked
+    desc: "F2/P2: the high nibble of the payload leaks while locked"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = unlocked ? data_in : (data_in & 8'hF0);"
+  - id: data_msb_dropped
+    desc: "F2: data bit 7 is dropped when unlocked (only payloads with bit 7 set show it)"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = unlocked ? {1'b0, data_in[6:0]} : '0;"
+  # ---- F3 / P3: counter ---------------------------------------------------------------
+  - id: count_saturates_at_255
+    desc: "F3: the count stops at 255 instead of wrapping (needs 256+ unlocked cycles to show)"
+    find: "else if (unlocked) cnt <= cnt + 8'd1;"
+    replace: "else if (unlocked && cnt != 8'hFF) cnt <= cnt + 8'd1;"
+  - id: count_wraps_at_128
+    desc: "F3: the count wraps to 0 at 128 instead of 256 (needs 128+ unlocked cycles to show)"
+    find: "else if (unlocked) cnt <= cnt + 8'd1;"
+    replace: "else if (unlocked) cnt <= (cnt == 8'd127) ? 8'd0 : cnt + 8'd1;"
+  - id: count_by_two
+    desc: "F3: the count goes up by two"
+    find: "else if (unlocked) cnt <= cnt + 8'd1;"
+    replace: "else if (unlocked) cnt <= cnt + 8'd2;"
+  # ---- F4: reset ----------------------------------------------------------------------
+  - id: reset_sets_one
+    desc: "F4: reset sets the count to 1 instead of 0"
+    find: "if (!rst_n)        cnt <= 8'd0;"
+    replace: "if (!rst_n)        cnt <= 8'd1;"
+  - id: reset_ignored_when_high_count
+    desc: "F4: reset fails to clear the count once it is 128 or more (needs a mid-run reset at a high count)"
+    find: "if (!rst_n)        cnt <= 8'd0;"
+    replace: "if (!rst_n && cnt < 8'd128) cnt <= 8'd0;"
