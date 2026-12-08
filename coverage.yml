@@ -1,7 +1,7 @@
 gate:
-  cover_percentage: 100.0
-  coverage: 8
-  size: 8
+  cover_percentage: 91.67
+  coverage: 33
+  size: 36
   type: <class 'cocotb_coverage.coverage.CoverItem'>
 gate.before:
   at_least: 1
@@ -25,11 +25,119 @@ gate.before_x_now:
   size: 4
   type: <class 'cocotb_coverage.coverage.CoverCross'>
   weight: 1
+gate.counter_action:
+  at_least: 1
+  bins:_hits:
+    hold: 524
+    increment: 476
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.counter_region:
+  at_least: 1
+  bins:_hits:
+    near_wrap: 0
+    normal: 1000
+    wrap: 0
+  cover_percentage: 33.33
+  coverage: 1
+  size: 3
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.key_class:
+  at_least: 1
+  bins:_hits:
+    expected: 476
+    magic: 9
+    near_miss: 223
+    wrong: 292
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.key_distance:
+  at_least: 1
+  bins:_hits:
+    '0': 476
+    1_to_4: 160
+    5_plus: 364
+  cover_percentage: 100.0
+  coverage: 3
+  size: 3
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.key_x_output:
+  at_least: 1
+  bins:_hits:
+    ('expected', 'pass'): 476
+    ('magic', 'masked'): 9
+    ('near_miss', 'masked'): 223
+    ('wrong', 'masked'): 292
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
+gate.key_x_unlock:
+  at_least: 1
+  bins:_hits:
+    ('expected', 1): 476
+    ('magic', 0): 9
+    ('near_miss', 0): 223
+    ('wrong', 0): 292
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
 gate.now:
   at_least: 1
   bins:_hits:
     locked: 524
     unlocked: 476
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.output_mode:
+  at_least: 1
+  bins:_hits:
+    masked: 524
+    pass: 476
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.reset:
+  at_least: 1
+  bins:_hits:
+    0: 1000
+    1: 0
+  cover_percentage: 50.0
+  coverage: 1
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.unlock_x_counter:
+  at_least: 1
+  bins:_hits:
+    (0, 'hold'): 524
+    (1, 'increment'): 476
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
+gate.unlocked:
+  at_least: 1
+  bins:_hits:
+    0: 524
+    1: 476
   cover_percentage: 100.0
   coverage: 2
   size: 2
