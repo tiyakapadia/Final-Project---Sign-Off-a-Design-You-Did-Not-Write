@@ -1,6 +1,7 @@
 import random
 import vsc
 from env.gate_env import EXPECTED_KEY
+from env.coverage import MAGIC_KEY
 
 RIGHT, NEAR, LOW16, HIGH16, OTHER = range(5)
 
@@ -67,6 +68,10 @@ class KeyTxn:
             while high == EXPECTED_KEY >> 16:
                 high = random.randrange(1 << 16)
             return (high << 16) | (EXPECTED_KEY & LOW_MASK)
+        # Occasionally send the MAGIC_KEY so the "magic" key_class bin (and its
+        # crosses) can be covered; pure random 32-bit values hit it ~2^-32.
+        if random.random() < 0.05:
+            return MAGIC_KEY
         return int(self.other)
 
     def payload(self):

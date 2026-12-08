@@ -11,6 +11,7 @@ class GateEnv:
         self.dut = dut
         self.count = 0
         self.watch = None
+        self.watch_reset = None        # optional: set to coverage.sample_reset
         self.steps = 0
         self._clk_started = False
 
@@ -22,6 +23,8 @@ class GateEnv:
         d.key.value = 0
         d.data_in.value = 0
         d.rst_n.value = 0
+        if self.watch_reset:
+            self.watch_reset(True)
         for _ in range(3):
             await RisingEdge(d.clk)
         await FallingEdge(d.clk)
@@ -32,6 +35,8 @@ class GateEnv:
         """Assert active-low reset mid-traffic and verify count clears to 0."""
         d = self.dut
         d.rst_n.value = 0
+        if self.watch_reset:
+            self.watch_reset(True)
         await RisingEdge(d.clk)
         await Timer(1, units="ns")
         self.count = 0
@@ -63,9 +68,7 @@ class GateEnv:
             f"step {self.steps}: key {key:#010x}: data_out={out:#04x}, expected {want:#04x}"
         )
 
-        # Monitor hook for functional coverage before clock edge
-        if self.watch:
-            self.watch(key, data, self.count)
+        count_before = self.count      # model count before this transaction's edge
 
         await RisingEdge(d.clk)
         if right:
@@ -77,6 +80,11 @@ class GateEnv:
         assert got == self.count, (
             f"step {self.steps}: access_count={got}, expected {self.count}"
         )
+
+        # Monitor hook for functional coverage: sample(key, data_in, unlocked,
+        # data_out, count_before, count_after) after the transaction is checked.
+        if self.watch:
+            self.watch(key, data, unlocked, out, count_before, self.count)
 
         await FallingEdge(d.clk)
         self.steps += 1
