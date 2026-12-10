@@ -1,4 +1,4 @@
-# Contributions — <team name> · <track>
+# Contributions — team 5 · track c
 
 **Members:** Tiya Kapadia ti506075 · Paul Rich pa630816· Jason Ralph ja979835
 **Repo:** [(https://github.com/tiyakapadia/Project-1)]
